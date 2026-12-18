@@ -56,18 +56,19 @@ const IEEE_PAGE_JUMPS = [
 ];
 
 const PPT_SLIDE_JUMPS = [
-  { label: "S1: Title & Highlights", pageIndex: 0 },
-  { label: "S2: Problem & Objectives", pageIndex: 1 },
-  { label: "S3: Literature Survey", pageIndex: 2 },
-  { label: "S4: Architecture Diagram", pageIndex: 3 },
-  { label: "S5: 147-D & Pipelines", pageIndex: 4 },
-  { label: "S6: GRU / BiGRU / CTC", pageIndex: 5 },
-  { label: "S7: Stack & 16 Modules", pageIndex: 6 },
-  { label: "S8: Live UI Showcase", pageIndex: 7 },
-  { label: "S9: Results 1/2 (64→144)", pageIndex: 8 },
-  { label: "S10: Results 2/2 & Audit", pageIndex: 9 },
-  { label: "S11: Comparison & #study", pageIndex: 10 },
-  { label: "S12: Deliverables & End", pageIndex: 11 },
+  { label: "S1: Title Slide", pageIndex: 0 },
+  { label: "S2: Table of Contents", pageIndex: 1 },
+  { label: "S3: Abstract", pageIndex: 2 },
+  { label: "S4: Intro & Problem", pageIndex: 3 },
+  { label: "S5: Objectives & Lit.", pageIndex: 4 },
+  { label: "S6: System Architecture", pageIndex: 5 },
+  { label: "S7: Methodology 1/2", pageIndex: 6 },
+  { label: "S8: GRU, BiGRU & CTC", pageIndex: 7 },
+  { label: "S9: HW & SW Requirements", pageIndex: 8 },
+  { label: "S10: Results 1/2 (Acc.)", pageIndex: 9 },
+  { label: "S11: Results 2/2 (Latency)", pageIndex: 10 },
+  { label: "S12: Comparison & Study", pageIndex: 11 },
+  { label: "S13: Conclusion & Paper", pageIndex: 12 },
 ];
 
 const OFFICIAL_PROJECT_TITLE =
@@ -159,7 +160,7 @@ export function ProjectReport() {
       docMode === "ieee" ? ".ieee-page" : docMode === "ppt" ? ".ppt-slide" : ".report-page";
     const pagesToUpdate = Array.from(doc.querySelectorAll(selector)).slice(
       0,
-      docMode === "ieee" ? 6 : docMode === "ppt" ? 12 : 5
+      docMode === "ieee" ? 6 : docMode === "ppt" ? 13 : 5
     );
     for (const p of pagesToUpdate) {
       let html = p.innerHTML;
@@ -176,7 +177,7 @@ export function ProjectReport() {
     }
     setAppliedMsg(
       docMode === "ppt"
-        ? "Updated Project Title, Sorted Student USNs & Guide Details across the 12-Slide Executive Presentation preview."
+        ? "Updated Project Title, Sorted Student USNs & Guide Details across the 13-Slide Executive Presentation preview."
         : docMode === "ieee"
           ? "Updated Project Title, Author Details & Institutional Acknowledgment across the IEEE Paper preview."
           : "Updated Project Title, Cover, Inner Title, Certificate, Declaration & Publication pages in the HTML Report preview."
@@ -215,7 +216,7 @@ export function ProjectReport() {
             {docMode === "final_pdf"
               ? "Final CSBS B.E. Project Report & iThenticate PDF (79 Pages)"
               : docMode === "ppt"
-                ? "12-Slide Executive Project Presentation"
+                ? "13-Slide Executive Project Presentation"
                 : docMode === "report"
                   ? "Interactive HTML Report Preview"
                   : "NCDTE Conference Paper (6 Pages)"}
@@ -236,11 +237,11 @@ export function ProjectReport() {
               </>
             ) : docMode === "ppt" ? (
               <>
-                <span>12 Widescreen (16:9) Bold Executive Slides</span>
+                <span>13 Widescreen (16:9) Pure-White Executive Slides</span>
                 <span className="meta-sep">·</span>
-                <span>Architecture Diagram, Live UI, 144-Sign Results &amp; NCDTE Revisions</span>
+                <span>Table of Contents, Simplified Architecture, HW/SW Requirements &amp; 144-Sign Results</span>
                 <span className="meta-sep">·</span>
-                <span>PPTX &amp; 12-Page PDF Ready</span>
+                <span>PPTX &amp; 13-Page PDF Ready</span>
               </>
             ) : docMode === "report" ? (
               <>
@@ -279,7 +280,7 @@ export function ProjectReport() {
             className={docMode === "ppt" ? "on" : ""}
             onClick={() => setDocMode("ppt")}
           >
-            12-Slide PPT
+            13-Slide PPT
           </button>
           <button
             type="button"
@@ -508,7 +509,7 @@ export function ProjectReport() {
             src={activeIframeSrc}
             title={
               docMode === "ppt"
-                ? "12-Slide Executive Presentation — Silent Bridge"
+                ? "13-Slide Executive Presentation — Silent Bridge"
                 : docMode === "ieee"
                   ? "IEEE Conference Paper — Silent Bridge (6 Pages)"
                   : "CSBS B.E. Project Report — Silent Bridge (HTML Preview)"

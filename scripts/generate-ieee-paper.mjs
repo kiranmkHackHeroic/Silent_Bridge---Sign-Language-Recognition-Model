@@ -20,7 +20,7 @@ function buildNcdtePages() {
       <div class="ncdte-header-block">
         <h1 class="ncdte-title report-project-title">${TITLE}</h1>
         <div class="ncdte-author-names">H S Thanush<sup>1</sup>, Kiran M K<sup>2</sup>, Manoj G U<sup>3</sup>, Tejaswini K<sup>4</sup></div>
-        <div class="ncdte-affil"><sup>1,2,3</sup>Dept. of CSBS, B.M.S. College of Engineering, Bangalore, Karnataka, India (USNs: 1BM23CB066, 1BM23CB068, 1BM24CB401)</div>
+        <div class="ncdte-affil"><sup>1,2,3</sup>Dept. of CSBS, B.M.S. College of Engineering, Bangalore, Karnataka, India</div>
         <div class="ncdte-affil"><sup>4</sup>Asst. Prof. &amp; Guide, Dept. of CSBS, B.M.S. College of Engineering, Bangalore, Karnataka, India</div>
         <div class="ncdte-affil">Corresponding Author Mail id: kiranmk628@gmail.com*</div>
       </div>

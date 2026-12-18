@@ -115,6 +115,8 @@ with zipfile.ZipFile(${JSON.stringify(docxPath)}, "r") as zf:
     has_12pt_body = 'w:sz w:val="24"' in styles_xml and 'w:sz w:val="24"' in doc_xml
     has_1_1cm_indent = 'w:firstLine="624"' in doc_xml
     has_numbered_refs = "1. " in plain_text and "15. " in plain_text
+    core_xml = zf.read("docProps/core.xml").decode("utf-8") if "docProps/core.xml" in names else ""
+    has_usn = any(u in doc_xml or u in core_xml for u in ("1BM23CB066", "1BM23CB068", "1BM24CB401", "USNs:"))
     print(json.dumps({
         "mediaCount": len(media_files),
         "pageBreaks": page_breaks,
@@ -129,7 +131,8 @@ with zipfile.ZipFile(${JSON.stringify(docxPath)}, "r") as zf:
         "hasNcdteMargins": has_ncdte_margins,
         "has12ptBody": has_12pt_body,
         "has11cmIndent": has_1_1cm_indent,
-        "hasNumberedRefs": has_numbered_refs
+        "hasNumberedRefs": has_numbered_refs,
+        "hasUsn": has_usn
     }))
 `,
   ]).toString().trim();
@@ -149,16 +152,24 @@ with zipfile.ZipFile(${JSON.stringify(docxPath)}, "r") as zf:
   assert.equal(res.hasIjddt, false, "Conference paper must NOT contain IJDDT / Drug Delivery Technologies");
   assert.equal(res.has144Promoted, true, "Conference paper must include verified promoted 144-sign 3-seed BiGRU results (87.2% / 81.7%)");
   assert.equal(res.hasDeafProtocol, true, "Conference paper must include pre-registered Deaf ISL user study protocol with zero fabricated scores");
+  assert.equal(res.hasUsn, false, "Research paper .docx must NOT contain student USNs");
+
+  const texContent = fs.readFileSync(texPath, "utf-8");
+  const ieeeHtmlContent = fs.readFileSync(path.join(REPORT_DIR, "SILENT_BRIDGE_IEEE_Research_Paper.html"), "utf-8");
+  for (const token of ["1BM23CB066", "1BM23CB068", "1BM24CB401", "USNs:"]) {
+    assert.equal(texContent.includes(token), false, `Research paper .tex must NOT contain ${token}`);
+    assert.equal(ieeeHtmlContent.includes(token), false, `Research paper .html must NOT contain ${token}`);
+  }
 });
 
-test("12-Slide Bold PowerPoint .pptx & HTML deck have valid 12-slide OOXML structure, embedded figures, and student USNs in increasing order", () => {
+test("13-Slide Pure-White PowerPoint .pptx & HTML deck have valid 13-slide OOXML structure, Table of Contents, Simplified Architecture, HW/SW Requirements, and sorted USNs", () => {
   const pptxPath = path.join(REPORT_DIR, "SILENT_BRIDGE_Presentation_10Slides.pptx");
   const pptHtmlPath = path.join(REPORT_DIR, "SILENT_BRIDGE_Presentation_10Slides.html");
   const reportHtmlPath = path.join(REPORT_DIR, "CSBS_BE_Project_Report_Kannada_SignBridge.html");
   const ieeeHtmlPath = path.join(REPORT_DIR, "SILENT_BRIDGE_IEEE_Research_Paper.html");
 
-  assert.equal(fs.existsSync(pptxPath), true, "12-slide .pptx must exist");
-  assert.equal(fs.existsSync(pptHtmlPath), true, "12-slide .html must exist");
+  assert.equal(fs.existsSync(pptxPath), true, "13-slide .pptx must exist");
+  assert.equal(fs.existsSync(pptHtmlPath), true, "13-slide .html must exist");
 
   const pyCheck = execFileSync("python3", [
     "-c",
@@ -171,23 +182,37 @@ with zipfile.ZipFile(${JSON.stringify(pptxPath)}, "r") as zf:
     slide_files = sorted([n for n in names if n.startswith("ppt/slides/slide") and n.endswith(".xml")])
     media_files = [n for n in names if n.startswith("ppt/media/")]
     slide1_xml = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+    slide2_xml = zf.read("ppt/slides/slide2.xml").decode("utf-8")
+    slide6_xml = zf.read("ppt/slides/slide6.xml").decode("utf-8")
+    slide9_xml = zf.read("ppt/slides/slide9.xml").decode("utf-8")
     idx_66 = slide1_xml.find("1BM23CB066")
     idx_68 = slide1_xml.find("1BM23CB068")
     idx_401 = slide1_xml.find("1BM24CB401")
     print(json.dumps({
         "slideCount": len(slide_files),
         "mediaCount": len(media_files),
-        "usnIncreasingOnSlide1": 0 <= idx_66 < idx_68 < idx_401
+        "usnIncreasingOnSlide1": 0 <= idx_66 < idx_68 < idx_401,
+        "hasTocOnSlide2": "Table of Contents" in slide2_xml,
+        "hasSimplifiedArchOnSlide6": "FORWARD PATH" in slide6_xml and "REVERSE PATH" in slide6_xml,
+        "hasHwSwOnSlide9": "Hardware Requirements" in slide9_xml and "Software Requirements" in slide9_xml
     }))
 `,
   ]).toString().trim();
 
   const res = JSON.parse(pyCheck);
-  assert.equal(res.slideCount, 12, "PowerPoint .pptx must contain 12 slides");
-  assert.equal(res.mediaCount >= 6, true, `PowerPoint .pptx must embed logo, architecture diagram, UI screens & charts (got ${res.mediaCount})`);
+  assert.equal(res.slideCount, 13, "PowerPoint .pptx must contain 13 slides");
+  assert.equal(res.mediaCount >= 3, true, `PowerPoint .pptx must embed BMSCE logo & quantitative result figures alongside vector diagrams (got ${res.mediaCount})`);
   assert.equal(res.usnIncreasingOnSlide1, true, "Slide 1 in .pptx must list USNs in increasing order: 1BM23CB066, 1BM23CB068, 1BM24CB401");
+  assert.equal(res.hasTocOnSlide2, true, "Slide 2 in .pptx must be Table of Contents");
+  assert.equal(res.hasSimplifiedArchOnSlide6, true, "Slide 6 in .pptx must have simplified FORWARD PATH & REVERSE PATH architecture");
+  assert.equal(res.hasHwSwOnSlide9, true, "Slide 9 in .pptx must contain both Hardware Requirements and Software Requirements");
 
-  for (const file of [pptHtmlPath, reportHtmlPath, ieeeHtmlPath]) {
+  const pptHtml = fs.readFileSync(pptHtmlPath, "utf-8");
+  assert.equal(pptHtml.includes("Table of Contents"), true, "HTML deck must include Table of Contents");
+  assert.equal(pptHtml.includes("Hardware Requirements"), true, "HTML deck must include Hardware Requirements");
+  assert.equal(pptHtml.includes("Software Requirements"), true, "HTML deck must include Software Requirements");
+
+  for (const file of [pptHtmlPath, reportHtmlPath]) {
     const content = fs.readFileSync(file, "utf-8");
     const i66 = content.indexOf("1BM23CB066");
     const i68 = content.indexOf("1BM23CB068");

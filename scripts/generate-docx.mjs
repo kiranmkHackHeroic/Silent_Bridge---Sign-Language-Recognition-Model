@@ -1536,7 +1536,7 @@ async function generateIeeePaperDocx() {
       children: [
         new TextRun({ text: "1,2,3", font: "Times New Roman", size: 22, italics: true, superScript: true, color: "000000" }),
         makeTextRun(
-          "Dept. of CSBS, B.M.S. College of Engineering, Bangalore, Karnataka, India (USNs: 1BM23CB066, 1BM23CB068, 1BM24CB401)",
+          "Dept. of CSBS, B.M.S. College of Engineering, Bangalore, Karnataka, India",
           { italics: true, size: 22 }
         ),
       ],
@@ -1579,7 +1579,7 @@ async function generateIeeePaperDocx() {
   });
 
   const doc = new Document({
-    creator: "H S Thanush (1BM23CB066), Kiran M K (1BM23CB068), Manoj G U (1BM24CB401)",
+    creator: "H S Thanush, Kiran M K, Manoj G U, Tejaswini K",
     title: ncdteTitle,
     description: `${ncdteTitle} — NCDTE Conference Paper, Dept. of CSBS, BMSCE`,
     styles: {
